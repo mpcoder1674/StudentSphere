@@ -1,89 +1,43 @@
-# StudentSphere — Local College Demo
+# StudentSphere
 
-A browser-based demonstration of a multi-college student digital identity platform.
+StudentSphere is a student profile and discovery app served by a Node.js API. Accounts, profile information, and login sessions are stored in MongoDB Atlas. Passwords are hashed before they are saved.
+
+## Deploy on Render with MongoDB Atlas
+
+The GitHub Pages or Render Static Site version cannot run the database API. The root `render.yaml` defines a separate Render Web Service that serves both the app and its API from one URL.
+
+1. Create a MongoDB Atlas cluster, then create a dedicated database user with a strong password.
+2. In Atlas **Network Access**, allow connections from Render. Render's free services do not have one fixed outbound IP, so for a student demo you can allow `0.0.0.0/0`; use a strong, unique database-user password and do not reuse it elsewhere.
+3. Copy the Atlas application connection string. Replace its username, password, and host, and use the database name `studentsphere`, for example: `mongodb+srv://<db-user>:<encoded-password>@<cluster-host>/studentsphere?retryWrites=true&w=majority`.
+4. In Render, create a **Blueprint** from this GitHub repository and apply the root `render.yaml`.
+5. Enter the connection string as `MONGODB_URI` when Render asks for the private value. Render generates `SESSION_SECRET`. Set `INSTITUTION_ADMIN_INVITE_CODE` to a private code if you want to allow institution administrator signups; leave it unset to disable that role.
+6. Wait for the Web Service deployment, then open the new service URL and create an account there.
+
+The existing `https://studentsphere-g7f6.onrender.com` URL currently serves the static build. The Web Service created from this Blueprint will have its own Render URL; use that URL for database-backed signups and logins. The Static Site can remain deployed separately.
+
+If the database password contains characters such as `@`, `:`, `/`, or `#`, URL-encode the password in the connection string. Never commit `.env` or paste database credentials into chat.
 
 ## Run locally
 
-### Easiest method
-1. Extract the ZIP.
-2. Open the `studentsphere-local-demo` folder.
-3. Double-click `index.html`.
+Install Node.js 20.19 or newer. From this folder, copy `.env.example` to `.env`, fill in your Atlas `MONGODB_URI` and a random `SESSION_SECRET` of at least 32 characters, then run:
 
-For best results, use a local static server rather than opening the file directly.
-
-### Using Python
-Open a terminal inside this folder and run:
-
-```bash
-python -m http.server 5500
+```sh
+npm install
+npm start
 ```
 
-Then open:
+Open `http://localhost:3000`. The app requires MongoDB Atlas; it does not silently fall back to browser storage or a local database.
 
-`http://localhost:5500`
+## Features
 
-Stop the server with `Ctrl + C`.
+- Account registration and login with hashed passwords and MongoDB-backed sessions
+- Student profiles, projects, achievements, skills, and experience saved to MongoDB
+- Public student profiles and authenticated student discovery
+- Recruiter overview and institution dashboard
+- Print-ready resume view
 
-### Using VS Code
-Install the **Live Server** extension, right-click `index.html`, and choose **Open with Live Server**.
+## Notes
 
-## Demo accounts
-
-All demo passwords are `demo123`.
-
-| Role | Email |
-|---|---|
-| Student | aarav@demo.edu |
-| Student | meera@demo.edu |
-| Student | rohan@demo.edu |
-| Faculty | faculty@demo.edu |
-| Recruiter | recruiter@demo.com |
-| Institution admin | admin@demo.edu |
-
-## Included workflows
-
-- Landing page and registration
-- Login with demo accounts
-- Role-specific navigation and overview screens
-- Student profile editing and public/private visibility
-- Projects: create, edit and delete
-- Achievements: create, edit and delete
-- Skills: add and remove
-- Experience: create, edit and delete
-- Public student profile pages with unique usernames
-- Student discovery with keyword and institution filters
-- Recruiter overview and candidate discovery
-- Institution overview
-- Print-ready resume using the browser's Print → Save as PDF
-
-## Data and limitations — important
-
-This is a **local demonstration build**, not a production deployment.
-
-- Data is stored in the browser's `localStorage`.
-- Data is not shared between different computers or browser profiles.
-- Demo login is for demonstrating role-based screens only. Passwords are not securely authenticated.
-- No real email verification, cloud database, institution verification, recruiter permissions, file uploads or server-side authorization are implemented.
-- Do not enter real student personal information or sensitive records.
-- Use the Reset demo data action below if you want to restore the initial sample accounts and records.
-
-## Reset demo data
-
-Open browser Developer Tools → Console and run:
-
-```js
-localStorage.removeItem("studentsphere_demo_v1");
-location.reload();
-```
-
-## Suggested live college demo
-
-1. Start at the landing page.
-2. Log in as the sample student.
-3. Edit the profile and add a project, skill and achievement.
-4. Open the public profile.
-5. Sign out and log in as recruiter.
-6. Use Discover students to search the sample student.
-7. Sign out and log in as institution admin to show the institution dashboard.
-
-The sample data is fictional and intended only for demonstration.
+- Accounts created in the earlier browser-storage demo are not migrated. Create a new account on the new Web Service URL after MongoDB is configured.
+- Passwords must be at least 8 characters. Institution administrator registration requires the configured invitation code.
+- The app does not include email verification, password reset, institution identity verification, or file uploads.
