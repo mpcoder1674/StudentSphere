@@ -7,10 +7,10 @@ StudentSphere is a student profile and discovery app served by a Node.js API. Ac
 The GitHub Pages or Render Static Site version cannot run the database API. The root `render.yaml` defines a separate Render Web Service that serves both the app and its API from one URL.
 
 1. Create a MongoDB Atlas cluster, then create a dedicated database user with a strong password.
-2. In Atlas **Network Access**, allow connections from Render. Render's free services do not have one fixed outbound IP, so for a student demo you can allow `0.0.0.0/0`; use a strong, unique database-user password and do not reuse it elsewhere.
+2. In Render, open the new service's **Connect → Outbound** panel and copy its outbound IP ranges. Add those ranges in Atlas **Network Access**. For a quick student demo, you can instead allow `0.0.0.0/0`; use a strong, unique database-user password and do not reuse it elsewhere. See [Render outbound IPs](https://render.com/docs/outbound-ip-addresses) and [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
 3. Copy the Atlas application connection string. Replace its username, password, and host, and use the database name `studentsphere`, for example: `mongodb+srv://<db-user>:<encoded-password>@<cluster-host>/studentsphere?retryWrites=true&w=majority`.
 4. In Render, create a **Blueprint** from this GitHub repository and apply the root `render.yaml`.
-5. Enter the connection string as `MONGODB_URI` when Render asks for the private value. Render generates `SESSION_SECRET`. Set `INSTITUTION_ADMIN_INVITE_CODE` to a private code if you want to allow institution administrator signups; leave it unset to disable that role.
+5. Enter the connection string as `MONGODB_URI` when Render asks for the private value. Render generates `SESSION_SECRET` and `INSTITUTION_ADMIN_INVITE_CODE`. To register an institution administrator, copy the invitation code from the service's environment settings and enter it on the signup form.
 6. Wait for the Web Service deployment, then open the new service URL and create an account there.
 
 The existing `https://studentsphere-g7f6.onrender.com` URL currently serves the static build. The Web Service created from this Blueprint will have its own Render URL; use that URL for database-backed signups and logins. The Static Site can remain deployed separately.

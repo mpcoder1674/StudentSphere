@@ -15,4 +15,4 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: INSTITUTION_ADMIN_INVITE_CODE
-        sync: false
+        generateValue: true
