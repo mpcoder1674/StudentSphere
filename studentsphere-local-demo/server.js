@@ -332,10 +332,12 @@ const authLimiter = rateLimit({
 
 app.get("/api/health", (req, res) => {
   const connected = mongoose.connection.readyState === 1;
-  res.json({
-    ok: true,
+  const sessionsReady = Boolean(sessionMiddleware);
+  const ready = connected && sessionsReady;
+  res.status(ready ? 200 : 503).json({
+    ok: ready,
     database: connected ? "connected" : (MONGODB_URI ? "unavailable" : "not_configured"),
-    sessions: sessionMiddleware ? "ready" : "not_configured"
+    sessions: sessionsReady ? "ready" : "not_configured"
   });
 });
 
