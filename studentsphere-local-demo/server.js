@@ -5,7 +5,7 @@ require("dotenv").config();
 const crypto = require("node:crypto");
 const path = require("node:path");
 const bcrypt = require("bcryptjs");
-const MongoStore = require("connect-mongo");
+const { MongoStore } = require("connect-mongo");
 const { rateLimit } = require("express-rate-limit");
 const express = require("express");
 const session = require("express-session");
